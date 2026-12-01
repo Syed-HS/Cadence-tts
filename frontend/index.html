@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+  <title>Cadence TTS Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    html,
+    body {
+      background: #ffffff;
+      color: #111111;
+      min-height: 100vh;
+      touch-action: pan-x pan-y;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px;
+    }
+
+    .container {
+      width: 720px;
+      min-width: 720px;
+      max-width: 720px;
+    }
+
+    header {
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #dcdcdc;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .editor-card {
+      background: #ffffff;
+      border: 1px solid #dcdcdc;
+      padding: 20px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .top-bar-hint {
+      font-size: 12px;
+      color: #555555;
+    }
+
+    code {
+      background: #f5f5f5;
+      border: 1px solid #dcdcdc;
+      padding: 1px 5px;
+      color: #111111;
+      font-family: monospace;
+      font-size: 11px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    textarea {
+      width: 100%;
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #dcdcdc;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #111111;
+    }
+
+    .controls {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .persona-group {
+      flex: 1;
+    }
+
+    .pace-group {
+      flex: 0 0 auto;
+    }
+
+    label {
+      font-size: 12px;
+      color: #555555;
+      font-weight: 400;
+    }
+
+    select {
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #dcdcdc;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+      height: 32px;
+    }
+
+    select:focus {
+      border-color: #111111;
+    }
+
+    .pace-buttons {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button {
+      background: #111111;
+      color: #ffffff;
+      border: 1px solid #111111;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+      white-space: nowrap;
+      height: 32px;
+    }
+
+    button:hover:not(:disabled) {
+      background: #333333;
+    }
+
+    button:disabled {
+      background: #e5e5e5;
+      border-color: #dcdcdc;
+      color: #888888;
+      cursor: not-allowed;
+    }
+
+    .btn-pace {
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #dcdcdc;
+      padding: 4px 10px;
+      font-size: 12px;
+      height: 32px;
+    }
+
+    #clearBtn {
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #dcdcdc;
+    }
+
+    .btn-pace:hover:not(:disabled),
+    #clearBtn:hover:not(:disabled) {
+      background: #f5f5f5;
+      border-color: #111111;
+    }
+
+    .status {
+      margin-top: 18px;
+      font-size: 22px;
+      font-weight: 400;
+      color: #111111;
+      text-align: center;
+      min-height: 28px;
+    }
+
+    .player-box {
+      margin-top: 16px;
+      background: #ffffff;
+      border: 1px solid #dcdcdc;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .player-box.hidden {
+      display: none;
+    }
+
+    audio {
+      flex: 1;
+      height: 34px;
+    }
+
+    #downloadLink {
+      color: #111111;
+      text-decoration: underline;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <header>
+      <h1>Cadence TTS Studio</h1>
+    </header>
+
+    <div class="editor-card">
+      <div class="top-bar">
+        <div class="action-buttons">
+          <button id="clearBtn" type="button">Clear</button>
+          <button id="speakBtn" type="button">Generate &amp; Listen</button>
+        </div>
+      </div>
+
+      <textarea id="scriptInput" rows="8" placeholder="Enter your text"></textarea>
+
+      <div class="controls">
+        <div class="control-group persona-group">
+          <label for="personaSelect">Voice Persona</label>
+          <select id="personaSelect">
+            <option value="executive_closer">Executive Closer (Harvey Specter)</option>
+            <option value="warm_mentor">Warm Mentor (Oprah Winfrey)</option>
+            <option value="male_standard">Male (Standard Neutral)</option>
+            <option value="female_standard">Female (Standard Neutral)</option>
+          </select>
+        </div>
+
+        <div class="control-group pace-group">
+          <label>Pace (<span id="speedLabel" style="color:#111111;">1.15x</span>)</label>
+          <div class="pace-buttons">
+            <button id="slowerBtn" class="btn-pace" type="button">- Slower</button>
+            <button id="fasterBtn" class="btn-pace" type="button">+ Faster</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="statusMsg" class="status">Ready to synthesize.</div>
+
+    <div id="playerContainer" class="player-box hidden">
+      <div id="audioSlot" style="flex:1;display:flex;"></div>
+      <a id="downloadLink" download="cadence_rehearsal.wav">Download WAV</a>
+    </div>
+  </main>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const scriptInput = document.getElementById("scriptInput");
+      const personaSelect = document.getElementById("personaSelect");
+      const slowerBtn = document.getElementById("slowerBtn");
+      const fasterBtn = document.getElementById("fasterBtn");
+      const speedLabel = document.getElementById("speedLabel");
+      const clearBtn = document.getElementById("clearBtn");
+      const speakBtn = document.getElementById("speakBtn");
+      const statusMsg = document.getElementById("statusMsg");
+      const playerContainer = document.getElementById("playerContainer");
+      const audioSlot = document.getElementById("audioSlot");
+      const downloadLink = document.getElementById("downloadLink");
+
+      window.addEventListener("wheel", (e) => {
+        if (e.ctrlKey || e.metaKey) e.preventDefault();
+      }, { passive: false });
+
+      window.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0"].includes(e.key)) {
+          e.preventDefault();
+        }
+      });
+
+      const DEFAULT_SPEEDS = {
+        executive_closer: 1.15,
+        warm_mentor: 1.05,
+        male_standard: 1.08,
+        female_standard: 1.08,
+      };
+
+      let currentSpeed = DEFAULT_SPEEDS[personaSelect.value];
+      let currentAudioUrl = null;
+      let activeFetchController = null;
+
+      function updateSpeedDisplay() {
+        speedLabel.textContent = currentSpeed.toFixed(2) + "x";
+      }
+
+      function purgeAudioMemory(reason) {
+        if (activeFetchController) {
+          activeFetchController.abort();
+          activeFetchController = null;
+        }
+        const existingAudio = audioSlot.querySelector("audio");
+        if (existingAudio) {
+          existingAudio.pause();
+          existingAudio.removeAttribute("src");
+          existingAudio.load();
+        }
+        if (currentAudioUrl) {
+          URL.revokeObjectURL(currentAudioUrl);
+          currentAudioUrl = null;
+        }
+        audioSlot.innerHTML = "";
+        downloadLink.removeAttribute("href");
+        playerContainer.classList.add("hidden");
+        if (reason) statusMsg.textContent = reason;
+      }
+
+      scriptInput.addEventListener("input", () => {
+        purgeAudioMemory("New text detected — previous audio purged. Ready.");
+      });
+
+      slowerBtn.addEventListener("click", () => {
+        currentSpeed = Math.max(0.75, Math.round((currentSpeed - 0.05) * 100) / 100);
+        updateSpeedDisplay();
+      });
+
+      fasterBtn.addEventListener("click", () => {
+        currentSpeed = Math.min(1.40, Math.round((currentSpeed + 0.05) * 100) / 100);
+        updateSpeedDisplay();
+      });
+
+      personaSelect.addEventListener("change", () => {
+        currentSpeed = DEFAULT_SPEEDS[personaSelect.value] || 1.10;
+        updateSpeedDisplay();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        scriptInput.value = "";
+        purgeAudioMemory("Text and audio cleared. Enter new text.");
+        scriptInput.focus();
+      });
+
+      speakBtn.addEventListener("click", async () => {
+        const freshText = document.getElementById("scriptInput").value.trim();
+        if (!freshText) {
+          statusMsg.textContent = "Please enter some text first.";
+          return;
+        }
+
+        const t0 = performance.now();
+        purgeAudioMemory("Synthesizing fresh audio...");
+        activeFetchController = new AbortController();
+        speakBtn.disabled = true;
+
+        try {
+          const response = await fetch("/api/speak?t=" + Date.now(), {
+            method: "POST",
+            cache: "no-store",
+            signal: activeFetchController.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text: freshText,
+              persona: personaSelect.value,
+              speed: currentSpeed,
+            }),
+          });
+
+          if (!response.ok) {
+            const rawText = await response.text();
+            let detail = rawText;
+            try {
+              detail = JSON.parse(rawText).detail || rawText;
+            } catch (_) { }
+            throw new Error(detail || ("HTTP " + response.status));
+          }
+
+          const textHash = response.headers.get("X-Text-Hash") || "unknown";
+          const blob = await response.blob();
+          const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+
+          currentAudioUrl = URL.createObjectURL(blob);
+
+          audioSlot.innerHTML = "";
+          const freshAudio = document.createElement("audio");
+          freshAudio.controls = true;
+          freshAudio.preload = "auto";
+          freshAudio.style.width = "100%";
+          freshAudio.style.height = "34px";
+          freshAudio.src = currentAudioUrl;
+          audioSlot.appendChild(freshAudio);
+
+          downloadLink.href = currentAudioUrl;
+          playerContainer.classList.remove("hidden");
+
+          try {
+            await freshAudio.play();
+            statusMsg.textContent = `Generated in ${elapsed}s [ID: ${textHash}] (${currentSpeed.toFixed(2)}x) — playing fresh audio.`;
+          } catch (_) {
+            statusMsg.textContent = `Generated in ${elapsed}s [ID: ${textHash}] — click Play on the audio bar.`;
+          }
+        } catch (error) {
+          if (error.name === "AbortError") return;
+          statusMsg.textContent = "Error: " + error.message;
+        } finally {
+          activeFetchController = null;
+          speakBtn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
