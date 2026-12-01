@@ -4,9 +4,7 @@ WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl libsndfile1 && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
-RUN grep -vE "^(gradio|huggingface_hub)" requirements.txt > requirements.render.txt && \
-    pip install --no-cache-dir -r requirements.render.txt
+RUN pip install --no-cache-dir fastapi "uvicorn[standard]" kokoro-onnx soundfile numpy
 
 RUN curl -fL -o kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx && \
     curl -fL -o voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
