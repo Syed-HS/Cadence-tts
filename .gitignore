@@ -4,3 +4,7 @@ __pycache__/
 .env
 *.onnx
 *.bin
+
+.venv/
+.venv_linux/
+__pycache__/
