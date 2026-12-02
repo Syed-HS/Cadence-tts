@@ -27,3 +27,34 @@ Configured for continuous deployment on **Render** using `render.yaml` and `Dock
    ```bash
    python3.12 -m venv .venv
    source .venv/bin/activate
+
+## API Usage (`POST /api/speak`)
+
+Generate a WAV audio file directly from the deployed Render service:
+
+### cURL
+```bash
+curl -X POST "[https://cadence-tts-studio.onrender.com/api/speak](https://cadence-tts-studio.onrender.com/api/speak)" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "text": "Welcome to Cadence TTS Studio.",
+    "persona": "executive_closer",
+    "speed": 1.0
+  }' \
+  --output speech.wav
+
+import requests
+
+response = requests.post(
+    "[https://cadence-tts-studio.onrender.com/api/speak](https://cadence-tts-studio.onrender.com/api/speak)",
+    json={
+        "text": "Welcome to Cadence TTS Studio.",
+        "persona": "executive_closer",
+        "speed": 1.0,
+    },
+    timeout=30,
+)
+response.raise_for_status()
+
+with open("speech.wav", "wb") as f:
+    f.write(response.content)     
